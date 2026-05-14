@@ -4,8 +4,6 @@
 
 RainBalance learns a continuous latent evolution space for zero-inflated precipitation sequences, helping forecasting models better capture transitions from non-rainfall states to rare and extreme precipitation events.
 
-> Paper: **[Title to be added]**  
-> Venue: **[Conference / Journal to be added]**
 
 ---
 
@@ -104,25 +102,13 @@ Please adjust the dependency list according to your local environment and implem
 
 Place the required GNSS-PWV and precipitation datasets under the `data/` directory.
 
-A recommended structure is:
-
-```text
-data/
-├── station_1/
-│   ├── pwv.csv
-│   └── precipitation.csv
-├── station_2/
-│   ├── pwv.csv
-│   └── precipitation.csv
-└── ...
-```
 
 Each file should contain timestamped observations. A typical format is:
 
 ```text
-timestamp,pwv,precipitation
-2020-01-01 00:00:00,32.15,0.00
-2020-01-01 00:05:00,32.47,0.20
+date,t2m,sp,rh,wind_speed,pwv,tp
+2024-11-21 16:00:00,286.85,1021.5,71.7,0.0,18.98,1e-05
+2024-11-21 16:15:00,286.55,1021.4,73.55,0.0,17.82,1e-05
 ...
 ```
 
@@ -132,55 +118,42 @@ If your dataset uses a different format, please modify the data loading function
 
 ## Training
 
-The main training entry is:
-
 ```bash
-python main_zero_vae.py
-```
+export CUDA_VISIBLE_DEVICES=0
 
-If `main_zero_vae.py` supports command-line arguments, a typical training command may look like:
-
-```bash
+for pred_len in 6
+do
 python main_zero_vae.py \
-  --is_training 1 \
-  --model RainBalance \
-  --data_path data/ \
-  --des experiment_1
+--model xlstm \
+--data Rain_J340 \
+--in_len 24 \
+--label_len 12 \
+--out_len $pred_len \
+--learning_rate 0.001 \
+--batch_size 32 \
+--individual "c" \
+--root_path "/root/gnss_precipitation_dataset/final_data/Asia" \
+--data_path "J340_final.csv" \
+--target 'tp' \
+--features 'MS' \
+--beta 0.1 \
+--latent_dim 8 \
+--inverse True \
+--num_blocks 2 \
+--num_heads 4 \
+--conv1d_kernel_size 4 \
+--is_decomp 1 \
+--train_epochs 40
+done
 ```
 
 You can also place frequently used commands in the `scripts/` directory, for example:
 
 ```bash
-bash scripts/run_rainbalance.sh
+bash ./scripts/decomp1_j340/xlstm_c.sh
 ```
 
 > Please update the command-line arguments according to the actual parser in `main_zero_vae.py`.
-
----
-
-## Evaluation
-
-A typical evaluation command may look like:
-
-```bash
-python main_zero_vae.py \
-  --is_training 0 \
-  --model RainBalance \
-  --data_path data/ \
-  --checkpoints ./checkpoints/
-```
-
-Depending on the implementation, the evaluation results may be saved under `results/`, `test_results/`, or another output directory defined in the code.
-
-Recommended evaluation metrics include:
-
-- MAE
-- RMSE
-- CSI
-- POD
-- FAR
-- F1-score
-- Rare-event and extreme-event forecasting performance
 
 ---
 
@@ -216,44 +189,7 @@ Stores datasets or symbolic links to external dataset locations.
 
 ---
 
-## Configuration
 
-If your project uses command-line arguments, please check:
-
-```bash
-python main_zero_vae.py --help
-```
-
-Commonly used options may include:
-
-```text
---is_training      Whether to train or evaluate the model
---model            Model name
---data_path        Path to the dataset
---seq_len          Input sequence length
---pred_len         Prediction length
---batch_size       Batch size
---learning_rate    Learning rate
---train_epochs     Number of training epochs
---checkpoints      Path for saving or loading checkpoints
-```
-
-Please update this section according to the actual arguments in your implementation.
-
----
-
-## Results
-
-Experimental results will be added after publication.
-
-| Dataset | Backbone | MAE ↓ | RMSE ↓ | CSI ↑ | F1 ↑ |
-|---|---:|---:|---:|---:|---:|
-| Dataset-1 | Baseline | - | - | - | - |
-| Dataset-1 | RainBalance + Baseline | - | - | - | - |
-| Dataset-2 | Baseline | - | - | - | - |
-| Dataset-2 | RainBalance + Baseline | - | - | - | - |
-
----
 
 ## Reproducibility
 
@@ -297,11 +233,3 @@ Please replace this section if your project uses a different license.
 
 ---
 
-## Contact
-
-For questions or issues, please open an issue in this repository or contact:
-
-```text
-<your-name>
-<your-email>
-```
