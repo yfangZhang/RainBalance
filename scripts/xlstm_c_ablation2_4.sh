@@ -1,0 +1,26 @@
+export CUDA_VISIBLE_DEVICES=1
+
+for pred_len in 4
+do
+python main_zero_vae_ablation2.py \
+--model xlstm \
+--data Rain \
+--in_len 24 \
+--label_len 12 \
+--out_len $pred_len \
+--learning_rate 0.001 \
+--batch_size 32 \
+--individual "c" \
+--root_path "./datasets/rain" \
+--data_path "JFNG_data_15min.csv" \
+--target 'tp' \
+--features 'MS' \
+--beta 0.1 \
+--latent_dim 8 \
+--inverse True \
+--num_blocks 2 \
+--num_heads 4 \
+--conv1d_kernel_size 4 \
+--is_decomp 1 \
+--train_epochs 20
+done
